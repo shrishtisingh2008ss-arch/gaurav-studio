@@ -1113,3 +1113,150 @@ export async function generateSampleVideo({
     durationSec: totalDur
   };
 }
+
+// ---------- PULSE (YOUTUBE + INSTAGRAM + FACEBOOK DAILY ANALYTICS & FIX COACH) ----------
+export function buildDailyFixReport(metrics = {}, accounts = {}, instaTodayCount = 0) {
+  const yt = {
+    followers: Number(metrics.youtube?.followers ?? 12400),
+    views7d: Number(metrics.youtube?.views7d ?? 48500),
+    ctr: Number(metrics.youtube?.ctr ?? 4.2),
+    avgRetention: Number(metrics.youtube?.avgRetention ?? 36),
+    uploadsPerWeek: Number(metrics.youtube?.uploadsPerWeek ?? 2)
+  };
+  const ig = {
+    followers: Number(metrics.instagram?.followers ?? 8900),
+    reach7d: Number(metrics.instagram?.reach7d ?? 62000),
+    avgReelViews: Number(metrics.instagram?.avgReelViews ?? 7800),
+    saveRate: Number(metrics.instagram?.saveRate ?? 1.8),
+    reelsPerWeek: Number(metrics.instagram?.reelsPerWeek ?? 5)
+  };
+  const fb = {
+    followers: Number(metrics.facebook?.followers ?? 5400),
+    views3s7d: Number(metrics.facebook?.views3s7d ?? 39000),
+    views1m7d: Number(metrics.facebook?.views1m7d ?? 4100),
+    shares7d: Number(metrics.facebook?.shares7d ?? 140),
+    postsPerWeek: Number(metrics.facebook?.postsPerWeek ?? 3)
+  };
+
+  const fixes = [];
+
+  // --- YouTube Diagnostics ---
+  let ytScore = 100;
+  if (yt.ctr < 6.0) {
+    ytScore -= yt.ctr < 4.5 ? 24 : 12;
+    fixes.push({
+      id: "yt-ctr",
+      platform: "YouTube",
+      priority: yt.ctr < 4.5 ? "HIGH" : "MEDIUM",
+      title: `YouTube CTR ${yt.ctr}% hai (Target: 6%+)`,
+      fix: "Thumbnail par max 2–3 bold words rakho (high contrast) aur Title 55 characters se kam rakh kar curiosity gap banao. Purani low-CTR videos ka thumbnail change karo.",
+      actionPreset: "true-crime",
+      actionFormat: "YouTube Long-Form"
+    });
+  }
+  if (yt.avgRetention < 45) {
+    ytScore -= yt.avgRetention < 35 ? 22 : 12;
+    fixes.push({
+      id: "yt-ret",
+      platform: "YouTube",
+      priority: yt.avgRetention < 35 ? "HIGH" : "MEDIUM",
+      title: `YouTube Avg Retention ${yt.avgRetention}% hai (Target: 45%+)`,
+      fix: "Pehle 15 second mein intro/welcome mat bolo — seedha 0:00 par case ya mystery ke sabse shocking twist se start karo, aur har 20–30s par naya visual/SFX beat dalo.",
+      actionPreset: "true-crime",
+      actionFormat: "YouTube Long-Form"
+    });
+  }
+  if (yt.uploadsPerWeek < 2) {
+    ytScore -= 10;
+    fixes.push({
+      id: "yt-freq",
+      platform: "YouTube",
+      priority: "MEDIUM",
+      title: `Weekly Uploads kam hain (${yt.uploadsPerWeek}/week)`,
+      fix: "Kam se kam 1 long 16:9 documentary + 2–3 Shorts per week post karo taaki YouTube algorithm channel ko active rakhe.",
+      actionPreset: "aviation",
+      actionFormat: "YouTube Shorts"
+    });
+  }
+
+  // --- Instagram Diagnostics ---
+  let igScore = 100;
+  if (ig.saveRate < 2.5) {
+    igScore -= 18;
+    fixes.push({
+      id: "ig-saves",
+      platform: "Instagram",
+      priority: "HIGH",
+      title: `Instagram Save Rate ${ig.saveRate}% low hai (Target: 3%+)`,
+      fix: "Reel ke end mein 3-point quick summary card dikhao aur caption mein 'Save this before it gets buried' CTA lagao — Saves se IG non-followers ko push karta hai.",
+      actionPreset: "finance",
+      actionFormat: "Instagram Reels"
+    });
+  }
+  if (instaTodayCount === 0) {
+    fixes.push({
+      id: "ig-daily-slot",
+      platform: "Instagram",
+      priority: "MEDIUM",
+      title: "Aaj ka 1 Safe IG Reel slot khali hai (0/1 used)",
+      fix: "Aaj shaam 6:00–8:30 PM IST par 1 crisp <60s (strictly under 3 min) Reel schedule karo. Yaad rakho: roz max 1 Reel hi safe hai!",
+      actionPreset: "true-crime",
+      actionFormat: "Instagram Reels"
+    });
+  } else {
+    fixes.push({
+      id: "ig-safe-ok",
+      platform: "Instagram",
+      priority: "WIN",
+      title: "Instagram Safe Daily Limit Active (1/1 Reel Scheduled)",
+      fix: "Aaj ka quota complete hai — account action-block se safe hai. Agli Reel kal ke slot mein queue karo.",
+      actionPreset: "true-crime",
+      actionFormat: "Instagram Reels"
+    });
+  }
+
+  // --- Facebook Diagnostics ---
+  let fbScore = 100;
+  const fbHoldRatio = fb.views3s7d > 0 ? Math.round((fb.views1m7d / fb.views3s7d) * 100) : 0;
+  if (fbHoldRatio < 18) {
+    fbScore -= 22;
+    fixes.push({
+      id: "fb-1min",
+      platform: "Facebook",
+      priority: "HIGH",
+      title: `Facebook 1-Min Hold sirf ${fbHoldRatio}% hai (Target: 20%+)`,
+      fix: "Facebook par YouTube ka link paste mat karo (FB reach gira deta hai). Apne 16:9 YouTube video ka sabse suspenseful 2–3 min clip natively Facebook par upload karo bold Hindi/English subtitles ke saath!",
+      actionPreset: "true-crime",
+      actionFormat: "YouTube Long-Form"
+    });
+  }
+  if (fb.shares7d < 200) {
+    fbScore -= 12;
+    fixes.push({
+      id: "fb-shares",
+      platform: "Facebook",
+      priority: "MEDIUM",
+      title: `Facebook Shares (${fb.shares7d}/week) badhao`,
+      fix: "Facebook par comment-trigger question poochho (e.g. 'Aapke hisaab se asli doshi kaun tha? Comment karo') — shares + comments FB viral distribution ka #1 signal hai.",
+      actionPreset: "geopolitics",
+      actionFormat: "Instagram Reels"
+    });
+  }
+
+  ytScore = Math.max(40, Math.min(100, ytScore));
+  igScore = Math.max(40, Math.min(100, igScore));
+  fbScore = Math.max(40, Math.min(100, fbScore));
+  const overallScore = Math.round((ytScore + igScore + fbScore) / 3);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    dateLabel: new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }),
+    overallScore,
+    platforms: {
+      youtube: { ...yt, score: ytScore, handle: accounts?.youtube?.handle || "Not linked" },
+      instagram: { ...ig, score: igScore, handle: accounts?.instagram?.handle || "Not linked" },
+      facebook: { ...fb, holdRatio: fbHoldRatio, score: fbScore, handle: accounts?.facebook?.handle || "Not linked" }
+    },
+    fixes
+  };
+}

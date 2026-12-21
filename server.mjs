@@ -13,6 +13,7 @@ import {
   runLocalClipExport,
   generateSampleVideo,
   generateVoicePreview,
+  buildDailyFixReport,
   AI_VOICE_CATALOG,
   AUDIO_MOOD_CATALOG
 } from "./engine.mjs";
@@ -54,7 +55,16 @@ function loadStore() {
     },
     accounts: {
       youtube: { connected: false, name: "", handle: "", channelId: "" },
-      instagram: { connected: false, name: "", handle: "", accountId: "" }
+      instagram: { connected: false, name: "", handle: "", accountId: "" },
+      facebook: { connected: false, name: "", handle: "", pageId: "" }
+    },
+    analytics: {
+      metrics: {
+        youtube: { followers: 12400, views7d: 48500, ctr: 4.2, avgRetention: 36, uploadsPerWeek: 2 },
+        instagram: { followers: 8900, reach7d: 62000, avgReelViews: 7800, saveRate: 1.8, reelsPerWeek: 5 },
+        facebook: { followers: 5400, views3s7d: 39000, views1m7d: 4100, shares7d: 140, postsPerWeek: 3 }
+      },
+      history: []
     },
     rawUploads: [],
     radarCache: {}
@@ -71,7 +81,21 @@ let store = loadStore();
 if (!store.accounts) {
   store.accounts = {
     youtube: { connected: false, name: "", handle: "", channelId: "" },
-    instagram: { connected: false, name: "", handle: "", accountId: "" }
+    instagram: { connected: false, name: "", handle: "", accountId: "" },
+    facebook: { connected: false, name: "", handle: "", pageId: "" }
+  };
+}
+if (!store.accounts.facebook) {
+  store.accounts.facebook = { connected: false, name: "", handle: "", pageId: "" };
+}
+if (!store.analytics) {
+  store.analytics = {
+    metrics: {
+      youtube: { followers: 12400, views7d: 48500, ctr: 4.2, avgRetention: 36, uploadsPerWeek: 2 },
+      instagram: { followers: 8900, reach7d: 62000, avgReelViews: 7800, saveRate: 1.8, reelsPerWeek: 5 },
+      facebook: { followers: 5400, views3s7d: 39000, views1m7d: 4100, shares7d: 140, postsPerWeek: 3 }
+    },
+    history: []
   };
 }
 if (!store.rawUploads) store.rawUploads = [];
@@ -226,9 +250,34 @@ const server = http.createServer(async (req, res) => {
         voiceStudioVoices,
         aiVoices: AI_VOICE_CATALOG,
         audioMoods: AUDIO_MOOD_CATALOG,
+        dailyReport: buildDailyFixReport(store.analytics.metrics, store.accounts, countInstaScheduledOnDay(new Date().toISOString())),
+        analyticsHistory: store.analytics.history.slice(0, 14),
         instaTodayCount: countInstaScheduledOnDay(new Date().toISOString()),
         ffmpeg
       });
+    }
+
+    if (pathname === "/api/analytics/log" && req.method === "POST") {
+      const body = await readBody(req);
+      if (body.youtube) store.analytics.metrics.youtube = { ...store.analytics.metrics.youtube, ...body.youtube };
+      if (body.instagram) store.analytics.metrics.instagram = { ...store.analytics.metrics.instagram, ...body.instagram };
+      if (body.facebook) store.analytics.metrics.facebook = { ...store.analytics.metrics.facebook, ...body.facebook };
+
+      const report = buildDailyFixReport(store.analytics.metrics, store.accounts, countInstaScheduledOnDay(new Date().toISOString()));
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const snap = {
+        date: todayKey,
+        overallScore: report.overallScore,
+        ytScore: report.platforms.youtube.score,
+        igScore: report.platforms.instagram.score,
+        fbScore: report.platforms.facebook.score,
+        ytViews7d: report.platforms.youtube.views7d,
+        igReach7d: report.platforms.instagram.reach7d,
+        fbViews3s7d: report.platforms.facebook.views3s7d
+      };
+      store.analytics.history = [snap, ...store.analytics.history.filter((h) => h.date !== todayKey)].slice(0, 30);
+      saveStore(store);
+      return sendJson(res, 200, { dailyReport: report, analyticsHistory: store.analytics.history.slice(0, 14) });
     }
 
     if (pathname === "/api/voice/preview" && req.method === "POST") {
@@ -294,8 +343,19 @@ const server = http.createServer(async (req, res) => {
           accountId: (body.instagram.accountId || "").trim()
         };
       }
+      if (body.facebook) {
+        store.accounts.facebook = {
+          connected: Boolean(body.facebook.handle || body.facebook.name),
+          name: (body.facebook.name || "").trim(),
+          handle: (body.facebook.handle || "").trim(),
+          pageId: (body.facebook.pageId || "").trim()
+        };
+      }
       saveStore(store);
-      return sendJson(res, 200, { accounts: store.accounts });
+      return sendJson(res, 200, {
+        accounts: store.accounts,
+        dailyReport: buildDailyFixReport(store.analytics.metrics, store.accounts, countInstaScheduledOnDay(new Date().toISOString()))
+      });
     }
 
     if (pathname === "/api/upload-raw" && req.method === "POST") {

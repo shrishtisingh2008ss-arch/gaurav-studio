@@ -3,7 +3,9 @@ const state = {
   pages: [],
   drafts: [],
   settings: {},
-  accounts: { youtube: {}, instagram: {} },
+  accounts: { youtube: {}, instagram: {}, facebook: {} },
+  dailyReport: null,
+  analyticsHistory: [],
   rawUploads: [],
   myVoices: [],
   voiceStudioVoices: [],
@@ -26,6 +28,10 @@ const VIEW_META = {
   command: {
     title: "Command Center",
     sub: "Every page has its own AI brain — Aviation, True Crime, Finance, Tech & custom niches on autopilot."
+  },
+  pulse: {
+    title: "Pulse · Daily Analytics & Fix Coach",
+    sub: "Unified daily analysis for YouTube, Instagram & Facebook — exact breakdown of what to fix today."
   },
   kestrel: {
     title: "Kestrel · Live Trend Radar",
@@ -78,6 +84,7 @@ function switchView(view) {
   document.getElementById("view-subtitle").textContent = VIEW_META[view].sub;
 
   if (view === "kestrel") loadRadar(state.activePresetId, false);
+  if (view === "pulse") renderPulse();
   if (view === "snip") renderSnip();
   if (view === "pilot") renderPilot();
 }
@@ -103,7 +110,9 @@ async function bootstrap() {
   state.pages = data.pages;
   state.drafts = data.drafts;
   state.settings = data.settings;
-  state.accounts = data.accounts || { youtube: {}, instagram: {} };
+  state.accounts = data.accounts || { youtube: {}, instagram: {}, facebook: {} };
+  state.dailyReport = data.dailyReport || null;
+  state.analyticsHistory = data.analyticsHistory || [];
   state.rawUploads = data.rawUploads || [];
   state.myVoices = data.myVoices || [];
   state.voiceStudioVoices = data.voiceStudioVoices || [];
@@ -132,6 +141,87 @@ function renderAll() {
   renderAccountsState();
   renderRawUploads();
   renderVoiceOptions();
+  renderPulse();
+}
+
+function renderPulse() {
+  const rep = state.dailyReport;
+  if (!rep) return;
+  document.getElementById("pulse-date-label").textContent = rep.dateLabel || "TODAY";
+  document.getElementById("pulse-overall-score").textContent = `${rep.overallScore}/100`;
+  document.getElementById("nav-pulse-badge").textContent = `${rep.overallScore}%`;
+
+  const yt = rep.platforms.youtube;
+  const ig = rep.platforms.instagram;
+  const fb = rep.platforms.facebook;
+
+  document.getElementById("pulse-platform-cards").innerHTML = `
+    <div class="pulse-plat-card">
+      <div class="pulse-plat-top">
+        <strong>▶ YouTube (${escapeHtml(yt.handle)})</strong>
+        <span class="pulse-plat-score" style="color:${yt.score >= 80 ? "#10b981" : "#f59e0b"};">${yt.score}/100</span>
+      </div>
+      <div class="muted">${yt.followers.toLocaleString()} Subs · ${yt.views7d.toLocaleString()} views (7d)</div>
+      <div style="font-size:12.5px;">CTR: <strong>${yt.ctr}%</strong> · Retention: <strong>${yt.avgRetention}%</strong></div>
+    </div>
+    <div class="pulse-plat-card">
+      <div class="pulse-plat-top">
+        <strong>📸 Instagram (${escapeHtml(ig.handle)})</strong>
+        <span class="pulse-plat-score" style="color:${ig.score >= 80 ? "#10b981" : "#f59e0b"};">${ig.score}/100</span>
+      </div>
+      <div class="muted">${ig.followers.toLocaleString()} Followers · ${ig.reach7d.toLocaleString()} reach (7d)</div>
+      <div style="font-size:12.5px;">Avg Reel: <strong>${ig.avgReelViews.toLocaleString()}</strong> · Saves: <strong>${ig.saveRate}%</strong></div>
+    </div>
+    <div class="pulse-plat-card">
+      <div class="pulse-plat-top">
+        <strong>📘 Facebook (${escapeHtml(fb.handle)})</strong>
+        <span class="pulse-plat-score" style="color:${fb.score >= 80 ? "#10b981" : "#f59e0b"};">${fb.score}/100</span>
+      </div>
+      <div class="muted">${fb.followers.toLocaleString()} Followers · ${fb.views3s7d.toLocaleString()} 3s views</div>
+      <div style="font-size:12.5px;">1-Min Hold: <strong>${fb.holdRatio}%</strong> · Shares: <strong>${fb.shares7d}</strong></div>
+    </div>
+  `;
+
+  const fixEl = document.getElementById("pulse-fix-list");
+  fixEl.innerHTML = (rep.fixes || [])
+    .map(
+      (f) => `
+      <div class="fix-card ${f.priority}">
+        <div class="fix-meta">
+          <strong>${f.platform}</strong>
+          <span class="prio-pill ${f.priority}">${f.priority}</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;">${escapeHtml(f.title)}</div>
+        <div class="muted" style="line-height:1.45;">${escapeHtml(f.fix)}</div>
+        <div>
+          <button class="btn secondary sm fix-go-quill" data-preset="${f.actionPreset}" data-format="${f.actionFormat}">✍️ Fix in Quill Studio</button>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  fixEl.querySelectorAll(".fix-go-quill").forEach((b) =>
+    b.addEventListener("click", () => {
+      selectPreset(b.dataset.preset);
+      document.getElementById("quill-format").value = b.dataset.format;
+      switchView("quill");
+      toast(`Opened Quill Studio to fix ${b.dataset.format}!`);
+    })
+  );
+
+  // Sync form inputs
+  document.getElementById("m-yt-subs").value = yt.followers;
+  document.getElementById("m-yt-views").value = yt.views7d;
+  document.getElementById("m-yt-ctr").value = yt.ctr;
+  document.getElementById("m-yt-ret").value = yt.avgRetention;
+  document.getElementById("m-ig-fol").value = ig.followers;
+  document.getElementById("m-ig-reach").value = ig.reach7d;
+  document.getElementById("m-ig-views").value = ig.avgReelViews;
+  document.getElementById("m-ig-save").value = ig.saveRate;
+  document.getElementById("m-fb-fol").value = fb.followers;
+  document.getElementById("m-fb-3s").value = fb.views3s7d;
+  document.getElementById("m-fb-1m").value = fb.views1m7d;
+  document.getElementById("m-fb-shares").value = fb.shares7d;
 }
 
 function renderVoiceOptions(selectValue = null) {
@@ -246,17 +336,27 @@ function updateActiveVoiceSummary() {
 function renderAccountsState() {
   const yt = state.accounts?.youtube || {};
   const ig = state.accounts?.instagram || {};
+  const fb = state.accounts?.facebook || {};
   const bYt = document.getElementById("badge-yt");
   const bIg = document.getElementById("badge-ig");
+  const bFb = document.getElementById("badge-fb");
   bYt.textContent = yt.connected ? `▶ YT: ${yt.handle || yt.name}` : "▶ YT: Link";
   bYt.classList.toggle("linked", Boolean(yt.connected));
   bIg.textContent = ig.connected ? `📸 IG: ${ig.handle || ig.name}` : "📸 IG: Link";
   bIg.classList.toggle("linked", Boolean(ig.connected));
+  if (bFb) {
+    bFb.textContent = fb.connected ? `📘 FB: ${fb.handle || fb.name}` : "📘 FB: Link";
+    bFb.classList.toggle("linked", Boolean(fb.connected));
+  }
 
   document.getElementById("acc-yt-name").value = yt.name || "";
   document.getElementById("acc-yt-handle").value = yt.handle || "";
   document.getElementById("acc-ig-name").value = ig.name || "";
   document.getElementById("acc-ig-handle").value = ig.handle || "";
+  if (document.getElementById("acc-fb-name")) {
+    document.getElementById("acc-fb-name").value = fb.name || "";
+    document.getElementById("acc-fb-handle").value = fb.handle || "";
+  }
 
   const meter = document.getElementById("ig-today-meter");
   const limit = state.settings?.instaDailyLimit || 1;
@@ -1170,12 +1270,49 @@ document.getElementById("accounts-form").addEventListener("submit", async (e) =>
       instagram: {
         name: document.getElementById("acc-ig-name").value,
         handle: document.getElementById("acc-ig-handle").value
+      },
+      facebook: {
+        name: document.getElementById("acc-fb-name").value,
+        handle: document.getElementById("acc-fb-handle").value
       }
     })
   });
   state.accounts = res.accounts;
+  if (res.dailyReport) state.dailyReport = res.dailyReport;
   renderAccountsState();
-  toast("YouTube & Instagram accounts linked in Gaurav Studio!");
+  renderPulse();
+  toast("YouTube, Instagram & Facebook linked in Gaurav Studio!");
+});
+
+document.getElementById("pulse-metrics-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const res = await api("/api/analytics/log", {
+    method: "POST",
+    body: JSON.stringify({
+      youtube: {
+        followers: Number(document.getElementById("m-yt-subs").value),
+        views7d: Number(document.getElementById("m-yt-views").value),
+        ctr: Number(document.getElementById("m-yt-ctr").value),
+        avgRetention: Number(document.getElementById("m-yt-ret").value)
+      },
+      instagram: {
+        followers: Number(document.getElementById("m-ig-fol").value),
+        reach7d: Number(document.getElementById("m-ig-reach").value),
+        avgReelViews: Number(document.getElementById("m-ig-views").value),
+        saveRate: Number(document.getElementById("m-ig-save").value)
+      },
+      facebook: {
+        followers: Number(document.getElementById("m-fb-fol").value),
+        views3s7d: Number(document.getElementById("m-fb-3s").value),
+        views1m7d: Number(document.getElementById("m-fb-1m").value),
+        shares7d: Number(document.getElementById("m-fb-shares").value)
+      }
+    })
+  });
+  state.dailyReport = res.dailyReport;
+  state.analyticsHistory = res.analyticsHistory;
+  renderPulse();
+  toast(`📊 Daily Fix Report updated! Overall Health: ${res.dailyReport.overallScore}/100`);
 });
 
 document.getElementById("pilot-filter-pills").querySelectorAll(".pill").forEach((p) => {

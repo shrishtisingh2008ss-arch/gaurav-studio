@@ -32,6 +32,11 @@
           <span class="nav-icon">🧠</span>
           <span>Command Center</span>
         </button>
+        <button class="nav-item" data-view="pulse">
+          <span class="nav-icon">📊</span>
+          <span>Pulse · Daily Coach</span>
+          <span class="nav-badge" id="nav-pulse-badge">DAILY</span>
+        </button>
         <button class="nav-item" data-view="kestrel">
           <span class="nav-icon">📡</span>
           <span>Kestrel · Radar</span>
@@ -75,9 +80,10 @@
           <p id="view-subtitle">Every page has its own AI brain — Aviation, True Crime, Finance, Tech & custom niches on autopilot.</p>
         </div>
         <div class="topbar-actions">
-          <div class="account-badges" id="topbar-account-badges" onclick="switchView('presets')" title="Click to link YouTube & Instagram">
+          <div class="account-badges" id="topbar-account-badges" onclick="switchView('presets')" title="Click to link YouTube, Instagram & Facebook">
             <span class="acc-pill" id="badge-yt">▶ YT: Link</span>
             <span class="acc-pill" id="badge-ig">📸 IG: Link</span>
+            <span class="acc-pill" id="badge-fb">📘 FB: Link</span>
           </div>
           <div class="active-preset-chip" id="topbar-preset-chip">
             <span id="topbar-preset-icon">✈️</span>
@@ -136,6 +142,83 @@
               <button class="btn ghost sm" onclick="switchView('presets')">+ Custom Preset</button>
             </div>
             <div class="preset-grid" id="command-presets"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1B: PULSE DAILY ANALYTICS & FIX COACH -->
+      <section class="view" id="view-pulse">
+        <div class="pulse-hero" id="pulse-hero">
+          <div>
+            <div style="font-size:12px;color:#7dd3fc;font-weight:700;letter-spacing:0.06em;">DAILY GROWTH BRIEFING · <span id="pulse-date-label">TODAY</span></div>
+            <h2 style="margin-top:4px;font-size:20px;">YouTube + Instagram + Facebook Health &amp; Daily Fix Coach</h2>
+            <p class="muted" style="margin-top:3px;">Roz apne 3 platforms ka score dekho aur exact pata karo kahan kya theek karna hai.</p>
+          </div>
+          <div class="pulse-overall-ring">
+            <div class="pulse-score-num" id="pulse-overall-score">--</div>
+            <div class="muted" style="font-size:11px;">Overall Health</div>
+          </div>
+        </div>
+
+        <div class="pulse-platform-grid" id="pulse-platform-cards"></div>
+
+        <div class="pulse-main-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>🎯 Aaj Kya Theek Karna Hai (Daily Actionable Fixes)</h3>
+                <p class="muted">Prioritized fixes across YouTube, Instagram &amp; Facebook — 1 click mein Quill Studio mein fix karo</p>
+              </div>
+            </div>
+            <div class="fix-list" id="pulse-fix-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>📝 Update Today's Numbers (Daily Check-In)</h3>
+                <p class="muted">Apne YT Studio, IG Insights &amp; FB Professional Dashboard ke latest numbers daalo — instant fresh diagnosis milega</p>
+              </div>
+            </div>
+            <form id="pulse-metrics-form" class="form-stack">
+              <div class="platform-form-group">
+                <div class="small-label" style="color:#fda4af;font-weight:700;">▶ YOUTUBE</div>
+                <div class="field-row">
+                  <label class="field"><span>Subscribers</span><input type="number" id="m-yt-subs" /></label>
+                  <label class="field"><span>7-Day Views</span><input type="number" id="m-yt-views" /></label>
+                </div>
+                <div class="field-row" style="margin-top:6px;">
+                  <label class="field"><span>CTR (%)</span><input type="number" step="0.1" id="m-yt-ctr" /></label>
+                  <label class="field"><span>Avg Retention (%)</span><input type="number" step="1" id="m-yt-ret" /></label>
+                </div>
+              </div>
+
+              <div class="platform-form-group">
+                <div class="small-label" style="color:#e9d5ff;font-weight:700;">📸 INSTAGRAM</div>
+                <div class="field-row">
+                  <label class="field"><span>Followers</span><input type="number" id="m-ig-fol" /></label>
+                  <label class="field"><span>7-Day Reach</span><input type="number" id="m-ig-reach" /></label>
+                </div>
+                <div class="field-row" style="margin-top:6px;">
+                  <label class="field"><span>Avg Reel Views</span><input type="number" id="m-ig-views" /></label>
+                  <label class="field"><span>Save Rate (%)</span><input type="number" step="0.1" id="m-ig-save" /></label>
+                </div>
+              </div>
+
+              <div class="platform-form-group">
+                <div class="small-label" style="color:#93c5fd;font-weight:700;">📘 FACEBOOK PAGE</div>
+                <div class="field-row">
+                  <label class="field"><span>Followers</span><input type="number" id="m-fb-fol" /></label>
+                  <label class="field"><span>7-Day 3s Views</span><input type="number" id="m-fb-3s" /></label>
+                </div>
+                <div class="field-row" style="margin-top:6px;">
+                  <label class="field"><span>7-Day 1-Min Views</span><input type="number" id="m-fb-1m" /></label>
+                  <label class="field"><span>7-Day Shares</span><input type="number" id="m-fb-shares" /></label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn primary full">✨ Save Today's Stats &amp; Generate Daily Fix Report</button>
+            </form>
           </div>
         </div>
       </section>
@@ -483,8 +566,8 @@
 
           <div class="stack-col">
             <div class="card">
-              <h3>🔗 Link Your YouTube & Instagram Accounts</h3>
-              <p class="muted">Keep both your YouTube Channel and Instagram Professional Account connected to Gaurav Studio.</p>
+              <h3>🔗 Link Your YouTube, Instagram &amp; Facebook Accounts</h3>
+              <p class="muted">Keep all 3 platforms connected to Gaurav Studio for unified daily analytics &amp; publishing.</p>
               <form id="accounts-form" class="form-stack">
                 <div class="field-row">
                   <label class="field">
@@ -506,7 +589,17 @@
                     <input type="text" id="acc-ig-handle" placeholder="@gaurav.reels" />
                   </label>
                 </div>
-                <button type="submit" class="btn primary">Save & Link Both Accounts</button>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Facebook Page Name</span>
+                    <input type="text" id="acc-fb-name" placeholder="e.g., Gaurav True Crime Page" />
+                  </label>
+                  <label class="field">
+                    <span>Facebook Handle / URL</span>
+                    <input type="text" id="acc-fb-handle" placeholder="@gauravcrimefb" />
+                  </label>
+                </div>
+                <button type="submit" class="btn primary">Save &amp; Link All 3 Accounts</button>
               </form>
             </div>
 
