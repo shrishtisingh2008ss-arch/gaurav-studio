@@ -1,0 +1,16 @@
+{
+  "name": "Gaurav Studio — AI Content Autopilot",
+  "short_name": "Gaurav Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "description": "Multi-Niche AI Content Autopilot for YouTube 16:9 & Instagram Reels",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

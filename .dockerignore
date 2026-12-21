@@ -1,0 +1,7 @@
+bin/
+exports/
+uploads/
+data/
+node_modules/
+.git/
+*.log

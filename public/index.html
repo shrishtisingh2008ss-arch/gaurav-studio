@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Gaurav Studio" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>Gaurav Studio — Multi-Niche AI Content Autopilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+          <div class="brand-title">Gaurav Studio</div>
+          <div class="brand-sub">AI Content Autopilot</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">AGENTS & WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="command">
+          <span class="nav-icon">🧠</span>
+          <span>Command Center</span>
+        </button>
+        <button class="nav-item" data-view="kestrel">
+          <span class="nav-icon">📡</span>
+          <span>Kestrel · Radar</span>
+          <span class="nav-badge" id="nav-radar-badge">LIVE</span>
+        </button>
+        <button class="nav-item" data-view="quill">
+          <span class="nav-icon">✍️</span>
+          <span>Quill · Studio</span>
+        </button>
+        <button class="nav-item" data-view="snip">
+          <span class="nav-icon">🎬</span>
+          <span>Snip · 16:9 & 9:16</span>
+        </button>
+        <button class="nav-item" data-view="pilot">
+          <span class="nav-icon">🗓️</span>
+          <span>Pilot · Approvals</span>
+          <span class="nav-badge warn" id="nav-approval-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="presets">
+          <span class="nav-icon">🎛️</span>
+          <span>Presets & Keys</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">ACTIVE PAGES (<span id="sidebar-page-count">0</span>)</div>
+      <div class="page-list" id="sidebar-pages"></div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="ffmpeg-pill">
+          <span class="dot"></span>
+          <span>Checking ffmpeg...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Command Center</h1>
+          <p id="view-subtitle">Every page has its own AI brain — Aviation, True Crime, Finance, Tech & custom niches on autopilot.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="account-badges" id="topbar-account-badges" onclick="switchView('presets')" title="Click to link YouTube & Instagram">
+            <span class="acc-pill" id="badge-yt">▶ YT: Link</span>
+            <span class="acc-pill" id="badge-ig">📸 IG: Link</span>
+          </div>
+          <div class="active-preset-chip" id="topbar-preset-chip">
+            <span id="topbar-preset-icon">✈️</span>
+            <span id="topbar-preset-name">Aviation & Air Disasters</span>
+          </div>
+          <button class="btn primary" id="quick-generate-btn">+ New Viral Video</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section class="view active" id="view-command">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Managed Pages</div>
+            <div class="stat-value" id="stat-pages">6</div>
+            <div class="stat-meta">YouTube & Instagram synced</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Niche Presets</div>
+            <div class="stat-value" id="stat-presets">6</div>
+            <div class="stat-meta">Aviation, Crime, Finance, Tech+</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Needs Your Approval</div>
+            <div class="stat-value accent-amber" id="stat-pending">0</div>
+            <div class="stat-meta">Nothing posts until you say yes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Scheduled Next 24h</div>
+            <div class="stat-value accent-green" id="stat-scheduled">0</div>
+            <div class="stat-meta">Autopilot queue active</div>
+          </div>
+        </div>
+
+        <div class="command-grid">
+          <div class="card brain-card">
+            <div class="card-header">
+              <div>
+                <h3>Multi-Page AI Brain Network</h3>
+                <p class="muted">Click any channel node to switch its niche preset & radar</p>
+              </div>
+              <div class="legend">
+                <span><i class="dot-yt"></i> YouTube</span>
+                <span><i class="dot-ig"></i> Instagram</span>
+              </div>
+            </div>
+            <div class="brain-stage" id="brain-network"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Quick-Launch Niche Presets</h3>
+                <p class="muted">Pick any niche to scan live trends or generate a viral script</p>
+              </div>
+              <button class="btn ghost sm" onclick="switchView('presets')">+ Custom Preset</button>
+            </div>
+            <div class="preset-grid" id="command-presets"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: KESTREL RADAR -->
+      <section class="view" id="view-kestrel">
+        <div class="toolbar">
+          <div class="pill-row" id="radar-preset-pills"></div>
+          <button class="btn secondary" id="refresh-radar-btn">↻ Refresh Live Feed</button>
+        </div>
+
+        <div class="source-counters" id="radar-counters">
+          <div class="counter-box"><span class="c-label">YouTube</span><strong id="cnt-yt">0</strong></div>
+          <div class="counter-box"><span class="c-label">Google News</span><strong id="cnt-news">0</strong></div>
+          <div class="counter-box"><span class="c-label">Reddit</span><strong id="cnt-reddit">0</strong></div>
+          <div class="counter-box"><span class="c-label">Total Signals</span><strong id="cnt-total">0</strong></div>
+        </div>
+
+        <div class="radar-grid" id="radar-list">
+          <div class="empty-state">Loading live trend signals...</div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: QUILL STUDIO -->
+      <section class="view" id="view-quill">
+        <div class="studio-layout">
+          <div class="card studio-controls">
+            <h3>Quill · Viral Script & Preset Studio</h3>
+            <p class="muted">Configure your niche preset, language, and format. Works instantly out-of-the-box or with Gemini/OpenAI keys.</p>
+
+            <label class="field">
+              <span>Niche Preset</span>
+              <select id="quill-preset"></select>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Target Page</span>
+                <select id="quill-page"></select>
+              </label>
+              <label class="field">
+                <span>Language</span>
+                <select id="quill-lang">
+                  <option value="Hinglish">Hinglish (Viral India)</option>
+                  <option value="English">English (Global)</option>
+                  <option value="Hindi">Hindi</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Format</span>
+              <select id="quill-format">
+                <option value="YouTube Long-Form">YouTube Long-Form (16:9 · Unlimited Time)</option>
+                <option value="YouTube Shorts">YouTube Shorts (9:16 · 45-55s)</option>
+                <option value="Instagram Reels">Instagram Reels (9:16 · Under 3 Min · Max 1/Day)</option>
+                <option value="IG Carousel">Instagram 6-Slide Carousel (Max 1/Day)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Video Topic / Headline</span>
+              <textarea id="quill-topic" rows="3" placeholder="e.g., How a Single Loose Bolt Almost Brought Down a 737 at 32,000 Feet"></textarea>
+            </label>
+
+            <div class="sample-chips-wrap">
+              <div class="small-label">Preset Idea Starters (click to fill):</div>
+              <div class="sample-chips" id="quill-sample-chips"></div>
+            </div>
+
+            <div class="preset-dna-box" id="quill-preset-dna"></div>
+
+            <button class="btn primary full" id="quill-generate-btn">✨ Generate Complete Viral Package</button>
+          </div>
+
+          <div class="studio-output" id="quill-output">
+            <div class="card empty-output">
+              <div class="empty-icon">✍️</div>
+              <h3>Ready to Write</h3>
+              <p class="muted">Choose Aviation, True Crime, Finance, Tech, Geopolitics, Psychology, or your custom preset and click Generate.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SNIP 16:9 & 9:16 EDITOR -->
+      <section class="view" id="view-snip">
+        <div class="snip-layout">
+          <div class="card snip-phone-card">
+            <div class="card-header">
+              <div>
+                <h3 id="snip-preview-heading">16:9 & 9:16 Live Video Preview</h3>
+                <p class="muted">Switch between YouTube 16:9 Documentary & Shorts/Reels 9:16</p>
+              </div>
+              <select id="snip-draft-select" class="compact-select"></select>
+            </div>
+
+            <div class="ratio-toggle" id="snip-ratio-toggle">
+              <button class="pill active" data-ratio="16:9">📺 16:9 YouTube Widescreen</button>
+              <button class="pill" data-ratio="9:16">📱 9:16 Shorts / Reels</button>
+            </div>
+
+            <div class="phone-frame ratio-16x9" id="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-hud-top">
+                <span class="phone-badge" id="phone-niche-badge">🕵️ TRUE CRIME</span>
+                <span class="phone-timer" id="phone-timer">0:00</span>
+              </div>
+              <div class="phone-visual-cue" id="phone-visual-cue">
+                <div class="cue-tag">WIDESCREEN B-ROLL / SCENE DIRECTION</div>
+                <div id="phone-visual-text">Select a draft to preview scene visuals</div>
+              </div>
+              <div class="phone-caption-box" id="phone-caption-box">
+                <div class="phone-caption-text" id="phone-caption-text">PRESS PLAY TO PREVIEW</div>
+              </div>
+              <div class="phone-waveform" id="phone-waveform">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="phone-progress"><div class="phone-progress-bar" id="phone-progress-bar"></div></div>
+            </div>
+
+            <div class="phone-controls">
+              <button class="btn primary" id="snip-play-btn">▶ Play Preview</button>
+              <select id="snip-style-select" class="compact-select">
+                <option value="forensic-red">Forensic Red (True Crime)</option>
+                <option value="radar-hud">Radar HUD Cyan (Aviation)</option>
+                <option value="kinetic-yellow">Kinetic Yellow Pop (Viral)</option>
+                <option value="neon-violet">Neon Violet (Tech/AI)</option>
+                <option value="intel-amber">Intel Amber (Geopolitics)</option>
+              </select>
+              <button class="btn secondary" id="snip-srt-btn">⬇ Download .SRT</button>
+            </div>
+
+            <div class="divider"></div>
+            <div class="my-voice-box">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div>
+                  <h4>🎙️ Voice &amp; Audio Studio</h4>
+                  <p class="muted">Choose between <strong>12 AI Voices (Hindi / English / Global)</strong> or <strong>Your Own / Custom Voices</strong></p>
+                </div>
+                <span class="key-badge" id="voicestudio-badge">VoiceStudio: Local Ready</span>
+              </div>
+
+              <div class="voice-mode-tabs" id="voice-mode-tabs">
+                <button class="pill active" data-vmode="ai">🤖 1. AI Generated Voices (Hindi &amp; English)</button>
+                <button class="pill" data-vmode="custom">🎤 2. My Voice / Custom Voices</button>
+              </div>
+
+              <!-- MODE 1: AI GENERATED VOICES & AUDIO MOODS -->
+              <div class="voice-panel active" id="voice-panel-ai">
+                <div class="field-row" style="margin-top:10px;">
+                  <label class="field">
+                    <span>AI Narrator Voice (12 Hindi / English Samples)</span>
+                    <select id="snip-ai-voice-select"></select>
+                  </label>
+                  <label class="field">
+                    <span>Background Audio / Music Mood</span>
+                    <select id="snip-audio-mood"></select>
+                  </label>
+                </div>
+                <div class="sample-btns" style="margin-top:8px;">
+                  <button class="btn secondary sm" id="ai-voice-test-btn">▶ Test / Audition Selected AI Voice</button>
+                  <span class="muted" id="ai-voice-desc" style="font-size:12px;align-self:center;"></span>
+                </div>
+                <audio id="ai-voice-audition" controls style="width:100%;height:34px;margin-top:6px;display:none;"></audio>
+              </div>
+
+              <!-- MODE 2: MY OWN VOICE / OTHER CUSTOM VOICES -->
+              <div class="voice-panel" id="voice-panel-custom">
+                <div class="field" style="margin-top:10px;">
+                  <span>Voice Name / Label (e.g., Gaurav Main Voice, Deep Hindi, Co-Host)</span>
+                  <input type="text" id="custom-voice-label" placeholder="e.g., Gaurav True Crime Voice" />
+                </div>
+                <div class="sample-btns" style="margin-top:8px;">
+                  <button class="btn danger sm" id="voice-record-btn">🔴 Record My Voice</button>
+                  <button class="btn secondary sm" id="voice-upload-btn">📤 Upload Any Voice (.mp3 / .wav / .m4a)</button>
+                  <input type="file" id="voice-file-input" accept="audio/*" hidden />
+                  <span class="muted" id="voice-rec-timer" style="font-family:'JetBrains Mono',monospace;font-size:12px;align-self:center;"></span>
+                </div>
+                <audio id="my-voice-audio" controls style="width:100%;height:34px;margin-top:6px;display:none;"></audio>
+                <div class="custom-voice-list" id="custom-voice-list"></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="sample-video-box">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div>
+                  <h4>🎞️ Live Rendered MP4 Player (48kHz Stereo · Real ffmpeg)</h4>
+                  <p class="muted">Active Voice: <strong id="active-voice-summary" style="color:#38bdf8;">Hindi Male · Madhur</strong></p>
+                </div>
+              </div>
+              <div class="sample-btns">
+                <button class="btn primary sm" id="gen-sample-16x9">📺 Render 16:9 True Crime Sample</button>
+                <button class="btn secondary sm" id="gen-sample-9x16">📱 Render 9:16 Aviation/Crime Reel</button>
+              </div>
+              <video id="snip-real-video" class="real-video-player" controls playsinline></video>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap;">
+                <div id="snip-video-meta" class="muted" style="font-size:12px;">Click a button above or upload your raw video to play &amp; inspect.</div>
+                <a id="snip-download-mp4" class="btn secondary sm" href="#" download style="display:none;">⬇ Download MP4</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card snip-tools-card">
+            <h3>Snip · Upload Raw Video & Local <code>ffmpeg</code> Export</h3>
+            <p class="muted">Drop your raw footage anytime. <strong>YouTube 16:9 = Unlimited length</strong> · <strong>Instagram Reels = Strictly under 3 min (&lt;180s)</strong>.</p>
+
+            <div class="upload-dropzone" id="raw-dropzone">
+              <input type="file" id="raw-file-input" accept="video/*" hidden />
+              <div class="upload-icon">📤</div>
+              <div><strong>Click or Drag & Drop your Raw Video (.mp4 / .mov)</strong></div>
+              <div class="muted" style="font-size:12px;">Saved locally in Gaurav Studio for instant 16:9 or 9:16 rendering</div>
+            </div>
+            <div class="raw-uploads-list" id="raw-uploads-list"></div>
+
+            <div class="field-row" style="margin-top:12px;">
+              <label class="field">
+                <span>Output Format & Guardrail</span>
+                <select id="snip-export-ratio">
+                  <option value="16:9">16:9 YouTube Long-Form (1920×1080 · Unlimited Time)</option>
+                  <option value="9:16">9:16 Instagram Reel / Short (1080×1920 · Under 3 Min)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Target Platform</span>
+                <select id="snip-export-platform">
+                  <option value="YouTube">YouTube (Unlimited Duration)</option>
+                  <option value="Instagram">Instagram (Strictly &lt; 3 Min)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field" style="margin-top:10px;">
+              <span>Selected Raw Video Path (auto-filled on upload)</span>
+              <input type="text" id="snip-input-path" placeholder="Upload a raw video above or paste local path..." />
+            </div>
+
+            <label class="checkbox-row" style="margin-top:10px;">
+              <input type="checkbox" id="snip-full-length" checked />
+              <span><strong>Full Video (Unlimited Time)</strong> — keep complete length for YouTube 16:9 (auto-capped at 2m55s if Instagram)</span>
+            </label>
+
+            <div class="field-row" id="snip-trim-row" style="margin-top:10px;opacity:0.55;">
+              <label class="field">
+                <span>Start Time (seconds)</span>
+                <input type="number" id="snip-start-sec" value="0" min="0" />
+              </label>
+              <label class="field">
+                <span>Clip Duration (sec · Unlimited for YT)</span>
+                <input type="number" id="snip-dur-sec" value="120" min="5" />
+              </label>
+            </div>
+
+            <button class="btn primary full" id="snip-export-btn" style="margin-top:12px;">⚡ Render Video Locally with ffmpeg</button>
+            <div class="export-status" id="snip-export-status"></div>
+
+            <div class="divider"></div>
+            <h4>Scene & Chapter Cut Sheet</h4>
+            <div class="cut-sheet" id="snip-cut-sheet"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PILOT APPROVALS -->
+      <section class="view" id="view-pilot">
+        <div class="guardrail-banner" id="ig-guardrail-banner">
+          <div>
+            <strong>🛡️ Account Safety Guardrails Active</strong>
+            <div class="muted">Instagram: <strong>Max 1 Reel/Day</strong> (prevents IG action-block) &amp; <strong>Strictly Under 3 Min</strong> · YouTube 16:9: <strong>Unlimited Duration</strong></div>
+          </div>
+          <div class="guardrail-meter" id="ig-today-meter">IG Today: 0 / 1 Safe Limit</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-row" id="pilot-filter-pills">
+            <button class="pill active" data-status="All">All Drafts</button>
+            <button class="pill" data-status="Needs Approval">Needs Approval</button>
+            <button class="pill" data-status="Approved">Approved</button>
+            <button class="pill" data-status="Scheduled">Scheduled</button>
+          </div>
+          <button class="btn primary" onclick="switchView('quill')">+ Create New Draft</button>
+        </div>
+
+        <div class="pilot-grid" id="pilot-list"></div>
+      </section>
+
+      <!-- VIEW 6: PRESETS & SETTINGS -->
+      <section class="view" id="view-presets">
+        <div class="settings-grid">
+          <div class="card">
+            <h3>🎛️ Create Custom Niche Preset</h3>
+            <p class="muted">Add any niche — Space, Cars, Cricket, History, Medical, Food, Gaming — with its own Radar sources & style.</p>
+            <form id="custom-preset-form" class="form-stack">
+              <div class="field-row">
+                <label class="field">
+                  <span>Preset Name</span>
+                  <input type="text" id="cp-name" required placeholder="e.g., Space & Rocketry" />
+                </label>
+                <label class="field">
+                  <span>Icon & Color</span>
+                  <div class="inline-pair">
+                    <input type="text" id="cp-icon" value="🚀" style="width:64px;text-align:center;" />
+                    <input type="color" id="cp-accent" value="#38bdf8" style="height:40px;padding:2px;" />
+                  </div>
+                </label>
+              </div>
+              <label class="field">
+                <span>Tagline / Style Focus</span>
+                <input type="text" id="cp-tagline" placeholder="e.g., ISRO & SpaceX launches, deep space mysteries, orbital engineering" />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Default Format</span>
+                  <select id="cp-format">
+                    <option value="YouTube Shorts">YouTube Shorts</option>
+                    <option value="Instagram Reels">Instagram Reels</option>
+                    <option value="YouTube Long-Form">YouTube Long-Form</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Default Language</span>
+                  <select id="cp-lang">
+                    <option value="Hinglish">Hinglish</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Google News Radar Query</span>
+                <input type="text" id="cp-news" placeholder="e.g., ISRO OR SpaceX OR NASA rocket launch" />
+              </label>
+              <label class="field">
+                <span>Subreddits (comma separated)</span>
+                <input type="text" id="cp-subs" placeholder="e.g., space, SpaceXLounge" />
+              </label>
+              <label class="field">
+                <span>Visual & B-Roll Rules (one per line)</span>
+                <textarea id="cp-visuals" rows="3" placeholder="Launchpad telemetry HUD overlay&#10;3D orbital trajectory animation&#10;Mission control audio waveform"></textarea>
+              </label>
+              <button type="submit" class="btn primary">Save Custom Niche Preset</button>
+            </form>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <h3>🔗 Link Your YouTube & Instagram Accounts</h3>
+              <p class="muted">Keep both your YouTube Channel and Instagram Professional Account connected to Gaurav Studio.</p>
+              <form id="accounts-form" class="form-stack">
+                <div class="field-row">
+                  <label class="field">
+                    <span>YouTube Channel Name</span>
+                    <input type="text" id="acc-yt-name" placeholder="e.g., Gaurav Case Files" />
+                  </label>
+                  <label class="field">
+                    <span>YouTube Handle</span>
+                    <input type="text" id="acc-yt-handle" placeholder="@gauravcasefiles" />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Instagram Page Name</span>
+                    <input type="text" id="acc-ig-name" placeholder="e.g., Gaurav Reels" />
+                  </label>
+                  <label class="field">
+                    <span>Instagram Handle (1 Reel/Day Guard)</span>
+                    <input type="text" id="acc-ig-handle" placeholder="@gaurav.reels" />
+                  </label>
+                </div>
+                <button type="submit" class="btn primary">Save & Link Both Accounts</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>➕ Add Channel / Page to Brain</h3>
+              <p class="muted">Connect a new YouTube channel or Instagram page to any niche preset.</p>
+              <form id="new-page-form" class="form-stack">
+                <div class="field-row">
+                  <label class="field">
+                    <span>Channel / Page Name</span>
+                    <input type="text" id="np-name" required placeholder="e.g., AeroFiles India" />
+                  </label>
+                  <label class="field">
+                    <span>Handle</span>
+                    <input type="text" id="np-handle" placeholder="@aerofiles" />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Platform</span>
+                    <select id="np-platform">
+                      <option value="YouTube">YouTube</option>
+                      <option value="Instagram">Instagram</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Assigned Niche Preset</span>
+                    <select id="np-preset"></select>
+                  </label>
+                </div>
+                <button type="submit" class="btn secondary">Add Page to Network</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>🔑 Optional Live AI & YouTube API Keys</h3>
+              <p class="muted">App works out-of-the-box without keys. Add a free Gemini key for full custom LLM scriptwriting.</p>
+              <form id="settings-form" class="form-stack">
+                <label class="field">
+                  <span>Gemini API Key <em id="key-gemini-state" class="key-badge">Not set</em></span>
+                  <input type="password" id="set-gemini" placeholder="AIza..." />
+                </label>
+                <label class="field">
+                  <span>OpenAI API Key <em id="key-openai-state" class="key-badge">Not set</em></span>
+                  <input type="password" id="set-openai" placeholder="sk-..." />
+                </label>
+                <label class="field">
+                  <span>YouTube Data API v3 Key <em id="key-yt-state" class="key-badge">Not set</em></span>
+                  <input type="password" id="set-yt" placeholder="AIza..." />
+                </label>
+                <button type="submit" class="btn primary">Save API Keys Locally</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

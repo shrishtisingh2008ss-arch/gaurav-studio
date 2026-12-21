@@ -1,0 +1,9 @@
+{
+  "name": "katran-studio",
+  "version": "1.0.0",
+  "description": "Katran Studio - Multi-Niche AI Content Autopilot for YouTube & Instagram",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
